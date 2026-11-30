@@ -1,5 +1,25 @@
 # Movie Recommendation Program Using R
 
+## Purpose
+
+This project takes a user-inputted filters, such as genre, minimum average rating, and an optional year filter, and gives the user a movie recommendation based on these filters. This project can be run both in an R session or by using R Shiny to open an interactive version of the program.
+
+## R Installation and Usage
+
+To install R, go to https://www.r-project.org/. This installation works for MacOS, UNIX, and Windows.
+
+To run this project, the following commands need to be run in an R session:
+
+`install.packages("dslabs")`
+
+`install.packages("optparse")`
+
+`install.packages("shiny")`
+
+To open the project in R Shiny, simply run:
+
+`shiny::runApp(".")`
+
 ## Movie dataset
 
 The project uses GroupLens MovieLens Latest (Small), bundled with the R package [`dslabs`](https://search.r-project.org/CRAN/refmans/dslabs/html/movielens.html). In `dslabs` 0.9.1, the raw data contains 100,004 individual ratings from 0.5 to 5 stars. The prepared table contains 9,061 movies with release years spanning 1902–2016.
@@ -69,6 +89,14 @@ shiny::runApp(".")
 ```
 
 The interface uses the existing movie dataset and recommendation functions.
+
+## Shiny Interface Testing
+
+We manually tested the shiny interface to make sure that it is understandable and usable to any user. The tests covered opening the shiny interface, changing preferences, and receiving proper movie recommendations.
+
+The tests found that running and using the interface was very easy and straightforward, given the commands in previous sections of this README, and changing any genre preferences was very fool-proof as the selection is a drop-down with all of the genres as a choice, rather than a typed input.
+
+As for the movie recommendations, for every single genre selected, the given movie recommendation matches the expected result. Because every recommended movie has a rating of 5/5, the minimum average rating filter does not play a role in selecting the #1 recommended movie.
 
 ## Unit Testing
 
