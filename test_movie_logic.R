@@ -33,6 +33,10 @@ check(all(high_rated$avg_rating >= 4) && nrow(high_rated) == 4L,
 
 combined <- filter_movies(example_movies, genre = "Comedy", min_rating = 4)
 check(identical(combined$movieId, 3L), "Genre and rating work together")
+multi_genre <- filter_movies(example_movies, genre = c("Comedy", " Adventure ", "Action"),
+                             min_rating = 4)
+check(identical(multi_genre$movieId, c(2L, 3L)),
+      "Multiple genres match any selection and include each movie once")
 check(nrow(filter_movies(example_movies, year = 2002)) == 1L,
       "Year filter matches the exact year")
 
@@ -55,6 +59,9 @@ tied_movies <- example_movies
 tied_movies$avg_rating[1] <- 4
 check(recommend_movie(tied_movies, genre = "Comedy")$movieId == 1L,
       "Matching ratings break ties using the lowest movie ID")
+ranked_movies <- recommend_movies(tied_movies, limit = 3L)
+check(identical(ranked_movies$movieId, c(5L, 2L, 1L)),
+      "Multiple recommendations respect the limit and ranking")
 
 check(produces_error(filter_movies(example_movies, genre = NA_character_)),
       "Missing genre is rejected")

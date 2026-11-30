@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This project takes a user-inputted filters, such as genre, minimum average rating, and an optional year filter, and gives the user a movie recommendation based on these filters. This project can be run both in an R session or by using R Shiny to open an interactive version of the program.
+Find movie recommendations by genre, minimum average rating, and release year in the Shiny app or on the command line.
 
 ## R Installation and Usage
 
@@ -48,9 +48,9 @@ For example, movie ID `1` is **Toy Story** (1995), with genres `Adventure`, `Ani
 
 ## Filtering and recommendations
 
-`filter_movies()` returns every matching row. `recommend_movie()` returns one row with the highest average rating, breaking ties by the lowest MovieLens ID. Both return an empty data frame with the same columns when no movies match. With no filters, all movies qualify.
+`filter_movies()` returns every matching row. `recommend_movies()` returns up to five matches by default, ordered from highest to lowest average rating. Ties are ordered by the lowest MovieLens ID. `recommend_movie()` returns just the first match. When no movies match, these functions return an empty data frame with the same columns.
 
-Pass `NULL` to skip a filter. A blank genre also skips the genre filter. Genre matching is case-insensitive and checks individual genre names. The rating is an inclusive minimum from 0.5 to 5. The optional year filter matches an exact release year and accepts whole numbers within the input dataset's year range. Invalid rating or year values produce an error.
+Pass `NULL` to skip a filter. Empty genre selections also skip the genre filter. Genre matching is case-insensitive. If you pass several genre names, a movie can match any of them. The rating is an inclusive minimum from 0.5 to 5. The optional year filter matches an exact release year and accepts whole numbers within the input dataset's year range. Invalid rating or year values produce an error.
 
 ```r
 source("movie_recommendations.R")
@@ -65,6 +65,8 @@ sample_movies <- data.frame(
 
 filter_movies(sample_movies, genre = "comedy")$movieId
 # 1 3
+recommend_movies(sample_movies, genre = c("Comedy", "Action"), min_rating = 4)$title
+# "Action Story" "Comedy Story"
 recommend_movie(sample_movies, genre = "Comedy", min_rating = 4)$title
 # "Comedy Story"
 nrow(recommend_movie(sample_movies, genre = "Comedy", year = 1999, min_rating = 5))
@@ -80,7 +82,7 @@ Rscript main.R --genre Comedy --rating 4 --year 1995
 
 ## Shiny Interface
 
-We created an interactive movie recommendation app using R Shiny. Users can select a movie genre and minimum average rating to get a movie recommendation. The app displays the movie's title, release year, genres, and average rating.
+Choose one or more movie genres, an optional release year, and a minimum average rating, then click **Find movies**. Leave the genre field empty to search all genres. Select **Any year** to include all release years. The app displays up to five matches with each movie's title, release year, genres, and average rating.
 
 Install Shiny once with `install.packages("shiny")`. Then run this from the project directory in an R session:
 
@@ -92,11 +94,7 @@ The interface uses the existing movie dataset and recommendation functions.
 
 ## Shiny Interface Testing
 
-We manually tested the shiny interface to make sure that it is understandable and usable to any user. The tests covered opening the shiny interface, changing preferences, and receiving proper movie recommendations.
-
-The tests found that running and using the interface was very easy and straightforward, given the commands in previous sections of this README, and changing any genre preferences was very fool-proof as the selection is a drop-down with all of the genres as a choice, rather than a typed input.
-
-As for the movie recommendations, for every single genre selected, the given movie recommendation matches the expected result. Because every recommended movie has a rating of 5/5, the minimum average rating filter does not play a role in selecting the #1 recommended movie.
+To check the interface, select **Comedy** and **Adventure**, choose **1995**, set the minimum rating to **4**, and click **Find movies**. Each result should be from 1995, include at least one selected genre, and have a rating of 4 or higher. Switch back to **Any year** to search across all release years.
 
 ## Unit Testing
 
@@ -105,8 +103,6 @@ We added unit tests to check that the movie data preparation and recommendation 
 Run the tests from the project directory in an R session:
 
 ```r
-source("tests/test_movie_logic.R")
+source("test_movie_logic.R")
 ```
-
-All 24 unit tests passed during testing.
 

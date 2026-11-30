@@ -2,14 +2,15 @@ filter_movies <- function(movies, genre = NULL, min_rating = NULL, year = NULL) 
   matches <- rep(TRUE, nrow(movies))
 
   if (!is.null(genre)) {
-    if (!is.character(genre) || length(genre) != 1L || is.na(genre)) {
-      stop("Genre must be a single name.", call. = FALSE)
+    if (!is.character(genre) || anyNA(genre)) {
+      stop("Genres must be names with no missing values.", call. = FALSE)
     }
-    genre <- tolower(trimws(genre))
-    if (nzchar(genre)) {
+    selected_genres <- tolower(trimws(genre))
+    selected_genres <- selected_genres[nzchar(selected_genres)]
+    if (length(selected_genres) > 0L) {
       movie_genres <- strsplit(tolower(movies$genres), "|", fixed = TRUE)
       matches <- matches & vapply(movie_genres, function(genres) {
-        genre %in% trimws(genres)
+        any(trimws(genres) %in% selected_genres)
       }, logical(1))
     }
   }
@@ -40,8 +41,12 @@ filter_movies <- function(movies, genre = NULL, min_rating = NULL, year = NULL) 
   movies[matches, , drop = FALSE]
 }
 
-recommend_movie <- function(movies, genre = NULL, min_rating = NULL, year = NULL) {
+recommend_movies <- function(movies, genre = NULL, min_rating = NULL, year = NULL, limit = 5L) {
   candidates <- filter_movies(movies, genre, min_rating, year)
   ranked_rows <- order(-candidates$avg_rating, candidates$movieId, na.last = NA)
-  candidates[head(ranked_rows, 1L), , drop = FALSE]
+  candidates[head(ranked_rows, limit), , drop = FALSE]
+}
+
+recommend_movie <- function(movies, genre = NULL, min_rating = NULL, year = NULL) {
+  recommend_movies(movies, genre, min_rating, year, limit = 1L)
 }
